@@ -1,5 +1,5 @@
 ﻿/*
-  Lands of Fellmore — Text RPG (C# .NET 8)
+  Journey Through Emberwood — Text RPG (C# .NET 8)
   ----------------------------------------------------------------------------
   Movement input parsing by Tianac.
   All other systems (world, inventory, events, title screen, and text) by Ben.
@@ -11,9 +11,8 @@ using System.Linq;
 
 class Program
 {
-    // ==============================
+
     // ROOM CLASS — by Ben
-    // ==============================
     sealed class Room
     {
         public int Id { get; }
@@ -30,9 +29,7 @@ class Program
         }
     }
 
-    // ==============================
     // GAME STATE — by Ben
-    // ==============================
     sealed class GameState
     {
         public int CurrentRoomId = 1;
@@ -72,20 +69,18 @@ class Program
 
     static readonly Dictionary<int, Room> World = BuildWorld();
 
-    // ==============================
     // TITLE SCREEN — by Ben
-    // ==============================
     enum TitleChoice { None, Start, Help, Quit }
 
     static TitleChoice ShowTitle()
     {
         Console.Clear();
-        Console.WriteLine("           /\\                     /\\                     /\\                     /\\                     /\\");
-        Console.WriteLine("          /  \\        /\\         /  \\        /\\         /  \\        /\\         /  \\        /\\         /  \\");
+        Console.WriteLine("           /\\                    /\\                    /\\                    /\\                    /\\");
+        Console.WriteLine("          /  \\        /\\        /  \\        /\\        /  \\        /\\        /  \\        /\\        /  \\");
         Console.WriteLine("     /\\  /    \\  /\\  /  \\  /\\  /    \\  /\\  /  \\  /\\  /    \\  /\\  /  \\  /\\  /    \\  /\\  /  \\  /\\  /    \\  /\\ ");
         Console.WriteLine("    /  \\/      \\/  \\/    \\/  \\/      \\/  \\/    \\/  \\/      \\/  \\/    \\/  \\/      \\/  \\/    \\/  \\/      \\/  \\/");
         Console.WriteLine("===============================================================================================================");
-        Console.WriteLine("                              LANDS OF FELLMORE");
+        Console.WriteLine("                              Journey Through Emberwood");
         Console.WriteLine("===============================================================================================================");
         Console.WriteLine("                          a game made by Tnac09 & Dothmar");
         Console.WriteLine("---------------------------------------------------------------------------------------------------------------");
@@ -104,9 +99,7 @@ class Program
         return TitleChoice.None;
     }
 
-    // ==============================
     // HELP SCREEN — by Ben
-    // ==============================
     static void ShowHelpScreen()
     {
         Console.Clear();
@@ -121,9 +114,7 @@ class Program
         Console.ReadLine();
     }
 
-    // ==============================
     // MAIN LOOP — movement by Tianac
-    // ==============================
     static void Main()
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -165,33 +156,31 @@ class Program
 
             // Short command help reminder
             Console.WriteLine("Unknown command.");
-            Console.WriteLine("Try: north/south/east/west, inventory, pick up <item>, use <item>, buy <item>, look, quit.");
+            Console.WriteLine("Try typing: north/south/east/west, inventory, pick up <item>, use <item>, buy <item>, look, quit.");
         }
     }
 
-    // ==============================
     // WORLD DATA — by Ben
-    // ==============================
     static Dictionary<int, Room> BuildWorld()
     {
         var r = new Dictionary<int, Room>();
 
         r[1] = new Room(1,
-@"You are in The Rusty Mug, a smoky tavern filled with noise and the smell of ale. The barkeep eyes you suspiciously as drunks argue nearby.
+@"You enter a tavern, The Rusty Mug of Emberwood, is filled with smoke and the smell of ale. The barkeep regards you carefully as drunks call across the room.
 Exits: NORTH — to the village square. SOUTH — to your room.");
 
         r[2] = new Room(2,
-@"A small, dimly lit room with a straw bed and a candle burning low. Your pack rests on a chair.
+@"A modest chamber lit by a low burning candle. A straw filled bed offers rough comfort, and your pack sits on a creaking chair beside it.
 Exits: NORTH — back to the tavern.");
 
         r[3] = new Room(3,
-@"You stand in the busy heart of the village. Merchants shout prices, and horses clatter across cobblestones.
+@"In the village square of Emberwood, merchants cry out prices as horses clop across the stones.
 Exits: NORTH — to the bridge. EAST — to a narrow alley. SOUTH — to the tavern. WEST — to the blacksmith’s forge.");
 
         r[4] = new Room(4,
-@"You stand before a roaring forge. The blacksmith hammers steel with practiced rhythm.
+@"You face the roaring forge, its flames snarling as the blacksmith drives his hammer into hot steel with hardened, deliberate force.
 Exits: EAST — to the square. WEST — to the forest trail. NORTH — to the storage shed.
-A sword rests on a rack. Perhaps he’ll part with it for a price.");
+A polished shortsword rests on the rack, catching the forge’s glow. With the right payment, it could easily find its way into your hands.");
 
         r[5] = new Room(5,
 @"The alley is damp and silent. Trash piles against the walls, and rats scurry in the shadows.
@@ -200,47 +189,49 @@ A rusted iron key lies half-buried in mud.");
 
         // Troll bridge — death
         r[6] = new Room(6,
-@"You walk north from the square and reach an ancient bridge. A massive troll stirs beneath it.
+@"You step north, leaving the square behind. At the ancient bridge, a monstrous troll prowls beneath the arch. Its claws find you…
 YOU ARE DEAD.");
         r[6].OnEnter = s => { s.Alive = false; return false; };
 
         r[7] = new Room(7,
-@"The path twists through tall trees. Ahead, a great iron gate bars the way.
+@"The path twists through Emberwood’s tall trees. A great iron gate blocks your way ahead.
 Exits: EAST — to the blacksmith. WEST — to the gate (locked). SOUTH — back toward the village.");
 
         // Mimic — death
         r[8] = new Room(8,
-@"You find a ruined tower and a single chest. It trembles...
+@"You discover a ruined tower and a single chest inside. It trembles...
 The lid snaps shut with teeth. YOU ARE DEAD.");
         r[8].OnEnter = s => { s.Alive = false; return false; };
 
         r[9] = new Room(9,
-@"The towering gate looms before you.
-Exits: EAST — to the forest trail. WEST — to the clearing.");
+@"The great iron gate looms ahead, blocking your path. 
+Exits: EAST — toward the forest trail. WEST — to the open clearing.");
 
         r[10] = new Room(10,
 @"You stand in a moonlit clearing. Exits: EAST — to the gate. NORTH — along a winding trail.");
 
         // Goblin ambush — Ben
         r[11] = new Room(11,
-@"The path narrows as it climbs toward the summit.");
+@"As you ascend, the path narrows, clinging to the slopes of Emberwood’s peak..");
+
         r[11].OnEnter = s =>
         {
             if (s.AmbushCleared) return true;
 
             Console.WriteLine();
-            Console.WriteLine("Brush parts—A GOBLIN LURCHES FROM THE DARK!");
+            Console.WriteLine("A goblin emerges from the thick brush, snarling and ready to strike!");
             if (s.HasItem("shortsword"))
             {
                 Console.WriteLine("Your hand moves on instinct; you draw the shortsword.");
-                Console.WriteLine("Steel bites. The goblin hisses, staggers, and falls.");
-                Console.WriteLine("Its crude knife skitters across the stones.");
-                Console.WriteLine("The night is still again. The way north stands open.");
+                Console.WriteLine("With a savage swing, your blade tears into the goblin. It screeches, staggers, and topples over.");
+                Console.WriteLine("The goblin's jagged knife bounces across the cobblestones.");
+                Console.WriteLine("Night drapes the land in silence once again. Northward lies an unobstructed path.");
+
                 s.AmbushCleared = true;
                 return true;
             }
-            Console.WriteLine("You reach for a weapon—there is none.");
-            Console.WriteLine("The goblin crashes into you; a jagged blade flashes.");
+            Console.WriteLine("You reach for a weapon, but your inventory is empty.");
+            Console.WriteLine("Steel flashes as the goblin rams into you, claws and blade seeking flesh.");
             Console.WriteLine("Cold earth. Dimming stars. Silence.");
             Console.WriteLine("YOU ARE DEAD.");
             s.Alive = false;
@@ -251,12 +242,12 @@ Exits: EAST — to the forest trail. WEST — to the clearing.");
 @"The rocky path climbs steeply. Exits: NORTH — to the hill summit. SOUTH — back to the narrow trail.");
 
         r[13] = new Room(13,
-@"You climb to the top of the hill. The stars burn bright above.
-This is the end of your adventure.");
+@"You reach the hilltop. Bright stars celebrate above. 
+Emberwood’s journey has reached its glorious conclusion!");
         r[13].OnEnter = s => { s.EndedPeacefully = true; return false; };
 
         r[16] = new Room(16,
-@"A rickety shed filled with dust and cobwebs.
+@"The shed looks barely standing, filled with decades of dust and tangled webs.
 Exits: SOUTH — back to the forge. EAST — through a collapsed wall toward old ruins.");
 
         // Links
@@ -275,16 +266,14 @@ Exits: SOUTH — back to the forge. EAST — through a collapsed wall toward old
         return r;
     }
 
-    // ==============================
     // DISPLAY & MOVEMENT
-    // ==============================
     static void PrintRoom(GameState state)
     {
         var room = World[state.CurrentRoomId];
         Console.WriteLine();
         Console.WriteLine(room.Description);
         if (room.Id == 11 && state.AmbushCleared)
-            Console.WriteLine("A fallen goblin lies in the brush. The way north stands open.");
+            Console.WriteLine("The goblin’s body sprawls lifeless in the brush, and beyond it, the northern path opens before you.");
     }
 
     static void AttemptMove(GameState state, string dir)
@@ -295,13 +284,11 @@ Exits: SOUTH — back to the forge. EAST — through a collapsed wall toward old
             Console.WriteLine("The great iron gate is locked.");
             return;
         }
-
         if (!cur.Exits.TryGetValue(dir, out var nextId))
         {
             Console.WriteLine("That's not a direction you can go.");
             return;
         }
-
         state.CurrentRoomId = nextId;
         var next = World[state.CurrentRoomId];
 
@@ -313,13 +300,10 @@ Exits: SOUTH — back to the forge. EAST — through a collapsed wall toward old
                 PromptRestart(state);
             return;
         }
-
         PrintRoom(state);
     }
 
-    // ==============================
     // COMMANDS
-    // ==============================
     static void ShowInventory(GameState state)
     {
         if (state.Inventory.Count == 0) { Console.WriteLine("Inventory is empty."); return; }
@@ -331,14 +315,19 @@ Exits: SOUTH — back to the forge. EAST — through a collapsed wall toward old
     {
         if (string.IsNullOrWhiteSpace(itemRaw)) { Console.WriteLine("Pick up what?"); return; }
         var item = itemRaw.ToLowerInvariant();
-        if (state.CurrentRoomId == 5 && state.KeyInAlley &&
-            (item.Contains("key") || item == "rusted iron key" || item == "iron key"))
+        if (state.CurrentRoomId == 5 && state.KeyInAlley && item.Contains("key"))
         {
             state.KeyInAlley = false;
-            if (!state.HasItem("rusted iron key")) state.Inventory.Add("rusted iron key");
-            Console.WriteLine("You picked up the rusted iron key.");
+            if (!state.HasItem("rusted iron key"))
+            {
+                state.Inventory.Add("rusted iron key");
+                Console.WriteLine("You retrieve the key, rusted, iron, and steeped in Emberwood's forgotten past.");
+            }
         }
-        else Console.WriteLine("There's nothing like that to pick up here.");
+        else
+        {
+            Console.WriteLine("There's nothing like that to pick up here.");
+        }
     }
 
     static void HandleUseItem(GameState state, string item)
@@ -350,11 +339,23 @@ Exits: SOUTH — back to the forge. EAST — through a collapsed wall toward old
 
     static void HandleUseKey(GameState state)
     {
-        if (!state.HasItem("rusted iron key")) { Console.WriteLine("You don't have a key."); return; }
-        if (state.CurrentRoomId != 7) { Console.WriteLine("There's nothing here that the key fits."); return; }
-        if (state.GateUnlocked) { Console.WriteLine("The gate is already unlocked."); return; }
+        if (!state.HasItem("rusted iron key"))
+        {
+            Console.WriteLine("You don't have the rusted iron key.");
+            return;
+        }
+        if (state.CurrentRoomId != 7)
+        {
+            Console.WriteLine("You try the key, but there is no lock here that it fits.");
+            return;
+        }
+        if (state.GateUnlocked)
+        {
+            Console.WriteLine("The gate is already unlocked.");
+            return;
+        }
         state.GateUnlocked = true;
-        Console.WriteLine("Metal clinks; the mechanism yields. The gate is now unlocked to the west.");
+        Console.WriteLine("The lock resists, then yields with a harsh clink. The gate to the west stands unlocked before you.");
     }
 
     static void HandleBuyItem(GameState state, string item)
@@ -366,30 +367,33 @@ Exits: SOUTH — back to the forge. EAST — through a collapsed wall toward old
 
     static void HandleBuySword(GameState state)
     {
-        if (state.CurrentRoomId != 4) { Console.WriteLine("There's no smith here to sell you a sword."); return; }
-        if (state.HasItem("shortsword")) { Console.WriteLine("You already have a shortsword."); return; }
-        if (!state.HasItem("sack of gold")) { Console.WriteLine("You don't have anything to pay with."); return; }
+        if (state.CurrentRoomId != 4)
+        {
+            Console.WriteLine("There's no smith here to sell you a sword.");
+            return;
+        }
+        if (state.HasItem("shortsword"))
+        {
+            Console.WriteLine("You already have a shortsword.");
+            return;
+        }
+        if (!state.HasItem("sack of gold"))
+        {
+            Console.WriteLine("You don't have anything to pay with.");
+            return;
+        }
         state.RemoveItem("sack of gold");
         state.Inventory.Add("shortsword");
+
         Console.WriteLine("You purchase a shortsword, handing over your sack of gold.");
     }
 
-    // ==============================
     // RESTART LOGIC
-    // ==============================
     static void PromptRestart(GameState state)
     {
         Console.WriteLine();
         Console.Write("Restart? (y/n): ");
         var ans = (Console.ReadLine() ?? "").Trim().ToLowerInvariant();
-
-        if (string.IsNullOrWhiteSpace(ans) || ans == "n" || ans == "no")
-        {
-            Console.WriteLine("Type 'quit' to exit, or keep exploring from the start.");
-            state.Reset();
-            PrintRoom(state);
-            return;
-        }
 
         if (ans == "y" || ans == "yes")
         {
@@ -398,7 +402,7 @@ Exits: SOUTH — back to the forge. EAST — through a collapsed wall toward old
         }
         else
         {
-            Console.WriteLine("Type 'quit' to exit, or keep exploring from the start.");
+            Console.WriteLine("If you're ready to stop, type 'quit', or restart your journey through Emberwood from the very beginning.");
             state.Reset();
             PrintRoom(state);
         }
